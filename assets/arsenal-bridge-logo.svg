@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">ARSENAL-BRIDGE</title>
+  <desc id="desc">Shield emblem with an abstract letter A.</desc>
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="208" height="208" rx="36" fill="url(#shieldGrad)" stroke="#334155" stroke-width="4"/>
+  <path d="M120 44 L182 72 V118 C182 156 155 186 120 198 C85 186 58 156 58 118 V72 L120 44 Z" fill="none" stroke="url(#accentGrad)" stroke-width="6"/>
+  <path d="M84 134 L120 82 L156 134" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="94" y1="120" x2="146" y2="120" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="154" r="7" fill="#38BDF8"/>
+</svg>

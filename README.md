@@ -1,53 +1,142 @@
-# ARSENAL-BRIDGE
+<div align="center">
+  <img src="assets/arsenal-bridge-logo.svg" alt="ARSENAL-BRIDGE Logo" width="120" />
+  <h1>ARSENAL-BRIDGE</h1>
+  <p><strong>Execution gateway infrastructure for AI agents</strong></p>
+  <p>Open-source · Model-agnostic · Built on Zero-Trust architectural principles · By <strong>ARSENAL.AI</strong></p>
 
-**A security-first execution gateway for AI agents.**
+  <p>
+    <a href="https://github.com/89853647656health-sketch/arsenal-bridge/actions/workflows/ci.yml"><img src="https://github.com/89853647656health-sketch/arsenal-bridge/actions/workflows/ci.yml/badge.svg" alt="CI workflow status" /></a>
+    <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB.svg" alt="Python 3.11+" />
+    <img src="https://img.shields.io/badge/Status-Early%20Development%20(v0.1.0a1)-amber.svg" alt="Status: Early Development" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue.svg" alt="License: Apache-2.0" /></a>
+  </p>
 
-ARSENAL-BRIDGE is an open-source project exploring a controlled boundary between AI agents and the tools they use: MCP servers, command-line utilities, and external services.
+  <p>
+    <a href="README.md">English</a> ·
+    <a href="README.ru.md">Русский</a> ·
+    <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+    <a href="SECURITY.md">Security Policy</a>
+  </p>
+</div>
 
-The project is being developed around least privilege, explicit policy enforcement, isolated execution, and auditable behavior.
+---
 
-> **Development status:** early development. Not production-ready. Do not expose it to untrusted users, agents, networks, or workloads until the security model, implementation, and deployment configuration have been independently reviewed.
+## What ARSENAL-BRIDGE Is
 
-## Project goals
+ARSENAL-BRIDGE is an open-source project to build a controlled execution gateway between AI agents and the tools they use. Its purpose is to prevent an agent from receiving unrestricted access to a host system or internal network. The design uses explicit authorization, separated execution boundaries, and resource limits.
 
-- Provide a consistent gateway for agent-to-tool execution.
-- Support the Model Context Protocol (MCP) with clearly documented compatibility.
-- Apply policy checks before tool execution.
-- Separate network-facing integrations from local command execution.
-- Run untrusted workloads inside constrained isolation boundaries.
-- Keep credentials out of execution environments and logs.
-- Make security properties testable and limitations explicit.
+**Current status:** early development (version `0.1.0a1`). The repository contains the project foundation, an initial tool-authorization function, unit tests for that function, and a configured continuous-integration workflow. It does **not** yet contain a working MCP gateway, a command execution sandbox, or production-grade network isolation. Do not use it to run untrusted workloads.
 
-## Security principles
+## How It Works
 
-1. **Deny by default.** No tool, command, path, or network destination is implicitly trusted.
-2. **Least privilege.** Each integration receives only the permissions it requires.
-3. **Isolation by design.** Network-connected MCP components and local execution workers must use separate security boundaries.
-4. **Bounded execution.** Time, output, memory, CPU, process count, and storage are limited.
-5. **No secret propagation.** Credentials are scoped to the component that needs them and are never passed to arbitrary workloads.
-6. **Verifiable claims.** Security statements must be backed by tests, configuration evidence, and independent review.
+The diagram below describes the intended architecture. It is a design target, not a claim that all components are implemented.
 
-## Planned capabilities
+```mermaid
+flowchart TD
+    Agent[AI Agent / LLM] --> Request[Structured Tool Request]
+    Request --> Guard[Policy Check]
+    Guard -->|Denied| Reject[Reject Request]
+    Guard -->|Approved local operation| CLI[Isolated CLI Worker]
+    Guard -->|Approved remote operation| MCP[MCP Integration Worker]
+    Guard -->|Approved deterministic task| Code[Restricted Code Worker]
+    CLI --> Result[Output Validation and Redaction]
+    MCP --> Result
+    Code --> Result
+    Result --> Agent
+```
 
-- MCP client/server integration and session lifecycle management.
-- Policy engine and tool-level authorization.
-- Sandboxed CLI execution with strict command and argument policies.
-- Resource and output limits.
-- Network egress controls and SSRF defenses.
-- Structured audit events with secret redaction.
-- Docker-based development and deployment profiles.
-- Python API, examples, and bilingual documentation.
+## Security Architecture
 
-Capabilities will be marked supported only after implementation and tests exist. The roadmap is not a compatibility guarantee.
+ARSENAL-BRIDGE is being designed around **Zero-Trust architectural principles**: treat model-generated requests and tool outputs as untrusted until they have been validated.
 
-## Repository status
+The intended security controls include:
 
-This repository has just been initialized. The implementation, threat model, test suite, and operational documentation are being built incrementally. Until a reviewed release is published, treat all components as experimental.
+- **Explicit authorization:** deny tools that are not explicitly allowed. The current policy function checks exact tool identifiers only; it does not yet validate argument schemas or execute tools.
+- **Separation of execution planes:** network-facing integrations and local execution workers must run with separate identities, credentials, filesystem access, and network policies.
+- **Environment hygiene:** secrets must be limited to the component that needs them and excluded from arbitrary execution environments.
+- **Bounded execution:** future workers must enforce time, output, CPU, memory, process, and storage limits.
+- **Network protection:** future network controls must address redirects, private and link-local destinations, DNS rebinding, and connection-time validation.
+- **Filesystem protection:** future execution isolation must prevent path traversal, symlink escapes, and time-of-check/time-of-use races.
+
+These are design requirements, not claims that the controls are already active. See [the threat model](docs/THREAT_MODEL.md) and [the security policy](SECURITY.md).
+
+## Current Implementation Status
+
+| Component | Status in this branch | What is actually present |
+|---|---|---|
+| Python package foundation | Implemented | Package metadata and a minimal importable package |
+| Tool authorization | Implemented - basic | Exact tool-name allowlist; deny-by-default behavior |
+| Unit tests | Written, not locally run | Tests for allowed, unknown, and invalid tool identifiers |
+| CI workflow | Configured, result not yet verified here | GitHub Actions workflow runs Ruff, pytest, and Bandit |
+| CLI execution worker | Planned | No executor or sandbox is present yet |
+| Filesystem sandbox | Planned | No filesystem confinement implementation is present yet |
+| MCP client and gateway | Planned | No MCP transport, session handling, or server integration is present yet |
+| Code execution worker | Planned | No isolated Code Mode runner is present yet |
+| SSRF and egress protection | Planned | No connection-time destination enforcement is present yet |
+| Secret broker and audit pipeline | Planned | Not implemented |
+
+**Verification note:** the tests and CI workflow are present in the branch, but local pytest, Ruff, Bandit, and Gitleaks results have not been recorded as passed. Check the [CI workflow](https://github.com/89853647656health-sketch/arsenal-bridge/actions/workflows/ci.yml) for the actual GitHub Actions result.
+
+## Installation
+
+The package currently provides only the initial policy foundation. It is not yet a runnable MCP gateway or sandbox.
+
+```bash
+git clone https://github.com/89853647656health-sketch/arsenal-bridge.git
+cd arsenal-bridge
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+## Quick Start
+
+Run the current unit tests:
+
+```bash
+pytest -v
+```
+
+At this stage, the tests cover only the basic tool-authorization function. They do not verify process isolation, MCP behavior, network defenses, or sandbox security.
+
+## Roadmap
+
+- [x] Initialize the repository and publish the initial architecture and threat model.
+- [x] Add the basic deny-by-default tool-authorization function.
+- [x] Add unit tests for the initial authorization behavior.
+- [x] Configure the initial CI workflow.
+- [x] Add the ARSENAL.AI brand assets and Apache License 2.0 text.
+- [ ] Implement argument-schema validation and policy decision tests.
+- [ ] Build a hardened CLI worker with streaming output limits and process-tree termination.
+- [ ] Implement filesystem confinement and symlink-safe operations.
+- [ ] Implement MCP transport, authentication, authorization, and session handling.
+- [ ] Add connection-time SSRF defenses and controlled network egress.
+- [ ] Separate network integration workers from local execution workers.
+- [ ] Implement a restricted Code Mode worker.
+- [ ] Add secret scoping, audit events, and deployment hardening.
+- [ ] Complete independent security review and publish reproducible verification results.
+
+## Security Disclosure
+
+ARSENAL-BRIDGE is experimental and is not suitable for production use. Do not include credentials or personal data in public issues. Review [SECURITY.md](SECURITY.md) for the current vulnerability-reporting guidance. Private GitHub vulnerability reporting should be used when it is enabled for this repository.
 
 ## Contributing
 
-Contributions will be governed by [CONTRIBUTING.md](CONTRIBUTING.md) once the contributor workflow is published. Security vulnerabilities should be reported privately; see [SECURITY.md](SECURITY.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a change. Contributions that affect execution, authorization, networking, secrets, or isolation must include appropriate tests and an explanation of their security impact.
+
+## ARSENAL.AI Brand
+
+The project is built by **ARSENAL.AI**.
+
+**WHERE INTELLIGENCE BECOMES PEACE**
+
+- [Brand usage and QR destination](docs/BRAND.md)
+- [ARSENAL.AI website](https://arsenal-ai.onrender.com)
+
+<div align="center">
+  <img src="assets/arsenal-ai-qr.svg" alt="ARSENAL.AI website QR code" width="150" />
+</div>
 
 ## License
 
-Apache-2.0 is the intended project license. The complete license text and dependency-license review will be added before a distributable release.
+This project is licensed under the [Apache License, Version 2.0](LICENSE).
