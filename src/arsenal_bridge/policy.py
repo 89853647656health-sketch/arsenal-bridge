@@ -5,14 +5,13 @@ checks; callers must enforce isolation and resource limits independently.
 """
 
 from dataclasses import dataclass
-from typing import FrozenSet
 
 
 @dataclass(frozen=True, slots=True)
 class ToolPolicy:
     """Explicit set of permitted tool identifiers."""
 
-    allowed_tools: FrozenSet[str]
+    allowed_tools: frozenset[str]
 
 
 class PolicyDenied(PermissionError):
