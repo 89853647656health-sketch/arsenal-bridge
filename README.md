@@ -1,12 +1,30 @@
+<div align="center">
+
 # ARSENAL-BRIDGE
 
-**A security-first execution gateway for AI agents.**
+### A security-first execution gateway for AI agents
+
+**MCP connectivity · Policy enforcement · Isolated execution · Auditable actions**
+
+[![Development Status](https://img.shields.io/badge/status-early%20development-orange)](https://github.com/89853647656health-sketch/arsenal-bridge)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Security](https://img.shields.io/badge/security-under%20development-yellow)](SECURITY.md)
+
+[Project Website](https://arsenal-ai.onrender.com) · [Threat Model](docs/THREAT_MODEL.md) · [Security Policy](SECURITY.md) · [Русская версия](README.ru.md)
+
+<img src="assets/arsenal-ai-qr.svg" alt="Scan to visit ARSENAL.AI" width="168">
+
+**WHERE INTELLIGENCE BECOMES PEACE**
+
+</div>
+
+---
 
 ARSENAL-BRIDGE is an open-source project exploring a controlled boundary between AI agents and the tools they use: MCP servers, command-line utilities, and external services.
 
 The project is being developed around least privilege, explicit policy enforcement, isolated execution, and auditable behavior.
 
-> **Development status:** early development. Not production-ready. Do not expose it to untrusted users, agents, networks, or workloads until the security model, implementation, and deployment configuration have been independently reviewed.
+> **Development status: early development.** This repository is not production-ready. Do not expose it to untrusted users, agents, networks, or workloads until the security model, implementation, and deployment configuration have been independently reviewed.
 
 ## Project goals
 
@@ -42,11 +60,15 @@ Capabilities will be marked supported only after implementation and tests exist.
 
 ## Repository status
 
-This repository has just been initialized. The implementation, threat model, test suite, and operational documentation are being built incrementally. Until a reviewed release is published, treat all components as experimental.
+The implementation, threat model, test suite, and operational documentation are being built incrementally. Until a reviewed release is published, treat all components as experimental.
 
 ## Contributing
 
-Contributions will be governed by [CONTRIBUTING.md](CONTRIBUTING.md) once the contributor workflow is published. Security vulnerabilities should be reported privately; see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security vulnerabilities should be reported privately; see [SECURITY.md](SECURITY.md).
+
+## Brand assets
+
+The ARSENAL.AI wordmark, tagline, QR destination, and usage guidance are documented in [docs/BRAND.md](docs/BRAND.md).
 
 ## License
 
