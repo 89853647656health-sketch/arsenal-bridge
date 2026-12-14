@@ -42,7 +42,14 @@ Capabilities will be marked supported only after implementation and tests exist.
 
 ## Repository status
 
-This repository has just been initialized. The implementation, threat model, test suite, and operational documentation are being built incrementally. Until a reviewed release is published, treat all components as experimental.
+The repository is in early development and is not production-ready. Initial Phase 1 architecture and security-design documents are being prepared under task T0064 and are **drafts pending A00 review**. No Gateway, MCP, policy, secrets, audit, or execution capability is claimed implemented by those documents. Treat the project as design-stage until reviewed implementation and verification evidence exists.
+
+- [Architecture (draft)](ARCHITECTURE.md)
+- [Threat model (draft)](THREAT_MODEL.md)
+- [Security requirements (draft)](SECURITY_REQUIREMENTS.md)
+- [Authorization matrix (draft)](AUTHORIZATION_MATRIX.md)
+
+Do not expose the project to untrusted users, agents, networks, or workloads until implementation, deployment configuration, and security controls have been independently reviewed.
 
 ## Contributing
 
