@@ -1,0 +1,13 @@
+# Example only. The gateway does not load this file.
+# default_effect cannot be allow. An allow rule must name at least one grant.
+version: example-0
+default_effect: deny
+rules:
+  - id: allow-registered-read
+    effect: allow
+    tool_id: fs.read
+    operation_id: read
+    risk_classes: ["A"]
+    required_scopes: ["tools.invoke"]
+    required_grants: ["fs.read"]
+    principal_types: ["agent"]
