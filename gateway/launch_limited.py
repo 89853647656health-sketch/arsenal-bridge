@@ -15,18 +15,18 @@ _FAILURE = 2
 
 def main() -> None:
     if "--" not in sys.argv:
-        raise SystemExit(_FAILURE)
+        _fail("launcher_usage")
     split = sys.argv.index("--")
     options = _parse_options(sys.argv[1:split])
     command = sys.argv[split + 1 :]
     if not command or any("\x00" in part or part == "" for part in command):
-        raise SystemExit(_FAILURE)
+        _fail("launcher_usage")
     isolate_network()
     fd = _take_fd(options["fd"])
     try:
         os.setsid()
-    except OSError as exc:
-        raise SystemExit(_FAILURE) from exc
+    except OSError:
+        _fail("session_failed")
     _apply_limits(options)
     _clear_cloexec(fd)
     # The executable is the inode already opened by the parent. No PATH search.
@@ -45,7 +45,7 @@ def isolate_network() -> None:
         _write("/proc/self/gid_map", f"{gid} {gid} 1\n")
         os.unshare(os.CLONE_NEWNET)
     except OSError as exc:
-        raise SystemExit(_FAILURE) from exc
+        _fail(f"network_isolation_failed {exc.errno}")
 
 
 def _parse_options(args: list[str]) -> dict[str, int]:
@@ -62,16 +62,16 @@ def _parse_options(args: list[str]) -> dict[str, int]:
     while index < len(args):
         name = args[index]
         if name not in names or index + 1 >= len(args):
-            raise SystemExit(_FAILURE)
+            _fail("launcher_usage")
         try:
             parsed[names[name]] = int(args[index + 1])
-        except ValueError as exc:
-            raise SystemExit(_FAILURE) from exc
+        except ValueError:
+            _fail("launcher_usage")
         index += 2
     if parsed["fd"] < 0 or min(parsed["cpu"], parsed["as"], parsed["fsize"], parsed["nproc"]) < 1:
-        raise SystemExit(_FAILURE)
+        _fail("launcher_usage")
     if parsed["nofile"] < 16:
-        raise SystemExit(_FAILURE)
+        _fail("launcher_usage")
     return parsed
 
 
@@ -95,8 +95,13 @@ def _apply_limits(options: dict[str, int]) -> None:
         resource.setrlimit(resource.RLIMIT_FSIZE, (options["fsize"], options["fsize"]))
         resource.setrlimit(resource.RLIMIT_NOFILE, (options["nofile"], options["nofile"]))
         resource.setrlimit(resource.RLIMIT_NPROC, (options["nproc"], options["nproc"]))
-    except (OSError, ValueError) as exc:
-        raise SystemExit(_FAILURE) from exc
+    except (OSError, ValueError):
+        _fail("limits_failed")
+
+
+def _fail(reason: str) -> None:
+    sys.stderr.write(reason + "\n")
+    raise SystemExit(_FAILURE)
 
 
 def _write(path: str, text: str) -> None:

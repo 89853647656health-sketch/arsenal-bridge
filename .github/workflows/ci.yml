@@ -28,5 +28,12 @@ jobs:
       - name: Bandit
         run: bandit -c pyproject.toml -r gateway
 
+      - name: Allow unprivileged user namespaces
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          python -c 'import os; os.unshare(os.CLONE_NEWUSER); print("user namespace ok")'
+
       - name: Pytest
         run: pytest
