@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from gateway.policy_guard import PolicyDecision, PolicyDenied, PolicyGuard, validate_command
 from gateway.schemas import ExecutionRequest
+from gateway.ticket_store import SQLiteTicketStore
 
 
 def request(**overrides) -> ExecutionRequest:
@@ -91,12 +92,13 @@ def test_ticket_rejects_argument_tenant_execution_and_policy_mismatch(policy_gua
         policy_guard.verify_and_consume(stale_policy, ticket)
 
 
-def test_expired_ticket_is_denied():
+def test_expired_ticket_is_denied(tmp_path):
     now = datetime.now(UTC)
     clock_value = [now]
     guard = PolicyGuard(
         b"test-only-signing-secret-32-bytes-minimum",
         policy_version="p1",
+        ticket_store=SQLiteTicketStore(tmp_path / "tickets.sqlite3"),
         clock=lambda: clock_value[0],
     )
     req = request()
@@ -106,6 +108,10 @@ def test_expired_ticket_is_denied():
         guard.verify_and_consume(req, ticket)
 
 
-def test_invalid_signing_key_fails_closed_at_construction():
+def test_invalid_signing_key_fails_closed_at_construction(tmp_path):
     with pytest.raises(ValueError):
-        PolicyGuard(b"short", policy_version="p1")
+        PolicyGuard(
+            b"short",
+            policy_version="p1",
+            ticket_store=SQLiteTicketStore(tmp_path / "tickets.sqlite3"),
+        )

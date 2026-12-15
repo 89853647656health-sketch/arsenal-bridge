@@ -1,0 +1,139 @@
+name: arsenal-bridge
+
+services:
+  arsenal-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: arsenal-bridge:phase3
+    command: ["python", "-m", "gateway.server"]
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    environment:
+      POLICY_SIGNING_KEY_FILE: /run/secrets/policy_signing_key
+      WORKER_API_TOKEN_FILE: /run/secrets/worker_api_token
+      EGRESS_RPC_TOKEN_FILE: /run/secrets/egress_rpc_token
+      WORKER_ENDPOINT: http://arsenal-worker:8090
+      EGRESS_RPC_ENDPOINT: http://egress-proxy:8081
+      GATEWAY_TICKET_DATABASE: /var/lib/arsenal/gateway-tickets.sqlite3
+      AUDIT_PATH: /var/lib/arsenal/gateway-audit.jsonl
+      POLICY_VERSION: ${POLICY_VERSION:-mvp-1}
+      MCP_TOOL_ALLOWLIST_JSON: ${MCP_TOOL_ALLOWLIST_JSON:-[]}
+      MCP_HTTP_SERVERS_JSON: ${MCP_HTTP_SERVERS_JSON:-}
+    secrets:
+      - policy_signing_key
+      - worker_api_token
+      - egress_rpc_token
+    volumes:
+      - gateway-data:/var/lib/arsenal
+    ports:
+      - "${GATEWAY_BIND:-127.0.0.1}:8000:8000"
+    networks:
+      - worker-internal
+      - egress-control
+    depends_on:
+      arsenal-worker:
+        condition: service_healthy
+      egress-proxy:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  arsenal-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: arsenal-bridge:phase3
+    command: ["python", "-m", "gateway.worker_service"]
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    environment:
+      POLICY_SIGNING_KEY_FILE: /run/secrets/policy_signing_key
+      WORKER_API_TOKEN_FILE: /run/secrets/worker_api_token
+      TICKET_DATABASE: /var/lib/arsenal/tickets.sqlite3
+      AUDIT_PATH: /var/lib/arsenal/worker-audit.jsonl
+      SANDBOX_ROOT: /var/lib/arsenal/workspaces
+      POLICY_VERSION: ${POLICY_VERSION:-mvp-1}
+      MAX_EXECUTION_SECONDS: ${MAX_EXECUTION_SECONDS:-5}
+      MAX_OUTPUT_BYTES: ${MAX_OUTPUT_BYTES:-65536}
+    secrets:
+      - policy_signing_key
+      - worker_api_token
+    volumes:
+      - worker-data:/var/lib/arsenal
+    networks:
+      - worker-internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  egress-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: arsenal-bridge:phase3
+    command: ["python", "-m", "gateway.egress_service"]
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    environment:
+      EGRESS_RPC_TOKEN_FILE: /run/secrets/egress_rpc_token
+      EGRESS_ALLOWED_HOSTS: ${EGRESS_ALLOWED_HOSTS:-}
+      EGRESS_TIMEOUT_SECONDS: ${EGRESS_TIMEOUT_SECONDS:-10}
+      EGRESS_MAX_REQUEST_BYTES: ${EGRESS_MAX_REQUEST_BYTES:-1048576}
+      EGRESS_MAX_RESPONSE_BYTES: ${EGRESS_MAX_RESPONSE_BYTES:-1048576}
+    secrets:
+      - egress_rpc_token
+    networks:
+      - egress-control
+      - egress-upstream
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8081),2); s.close()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  worker-internal:
+    internal: true
+  egress-control:
+    internal: true
+  egress-upstream:
+    driver: bridge
+
+volumes:
+  gateway-data:
+  worker-data:
+
+secrets:
+  policy_signing_key:
+    file: ./secrets/policy_signing_key
+  worker_api_token:
+    file: ./secrets/worker_api_token
+  egress_rpc_token:
+    file: ./secrets/egress_rpc_token

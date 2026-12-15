@@ -40,11 +40,11 @@ The project is being developed around least privilege, explicit policy enforceme
 
 Capabilities will be marked supported only after implementation and tests exist. The roadmap is not a compatibility guarantee.
 
-## MVP core status (experimental)
+## MVP core and Phase 3 status (experimental)
 
-The Phase 2 MVP branch implements a small policy-gated CLI execution core: a fixed command-alias allowlist, argument profiles, HMAC-signed short-lived single-use tickets, descriptor-based workspace selection, bounded streaming stdout/stderr, process-group termination, and local JSONL audit intent/result records. The FastAPI adapter denies execution unless a trusted authentication dependency is supplied.
+The Phase 2 MVP introduced a policy-gated CLI core: a fixed command-alias allowlist, argument profiles, HMAC-signed short-lived single-use tickets, descriptor-based workspace selection, bounded output, process-group termination, and local JSONL audit intent/result records. Phase 3 adds a persistent SQLite WAL ticket store, policy-gated MCP adapters, an SSRF-aware egress RPC proxy, and a Docker Compose split between gateway, worker, and egress proxy. The FastAPI gateway still denies requests unless a trusted authentication dependency is configured.
 
-This is **not production-ready and not a complete sandbox**. Ticket replay state is process-local; no OAuth/OIDC adapter, persistent/shared policy state, approval service, container/cgroup isolation, egress proxy, MCP transport, Secrets Broker, or tamper-proof external audit sink is implemented. Do not expose it to untrusted workloads or treat it as host isolation.
+This is **not production-ready and not a complete sandbox**. See [PHASE3.md](PHASE3.md) for deployment caveats and remaining requirements. The Compose profile has not been validated with Docker in this environment. Do not expose it to untrusted workloads or treat it as host isolation.
 
 ## Repository status
 

@@ -5,11 +5,21 @@ import pytest
 from gateway.audit import JsonlAuditLog
 from gateway.cli_runner import CLIRunner
 from gateway.policy_guard import PolicyGuard
+from gateway.ticket_store import SQLiteTicketStore
 
 
 @pytest.fixture
-def policy_guard() -> PolicyGuard:
-    return PolicyGuard(b"test-only-signing-secret-32-bytes-minimum", policy_version="p1")
+def ticket_store(tmp_path) -> SQLiteTicketStore:
+    return SQLiteTicketStore(tmp_path / "state" / "tickets.sqlite3")
+
+
+@pytest.fixture
+def policy_guard(ticket_store) -> PolicyGuard:
+    return PolicyGuard(
+        b"test-only-signing-secret-32-bytes-minimum",
+        policy_version="p1",
+        ticket_store=ticket_store,
+    )
 
 
 @pytest.fixture
