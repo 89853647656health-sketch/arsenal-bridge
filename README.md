@@ -40,6 +40,12 @@ The project is being developed around least privilege, explicit policy enforceme
 
 Capabilities will be marked supported only after implementation and tests exist. The roadmap is not a compatibility guarantee.
 
+## MVP core status (experimental)
+
+The Phase 2 MVP branch implements a small policy-gated CLI execution core: a fixed command-alias allowlist, argument profiles, HMAC-signed short-lived single-use tickets, descriptor-based workspace selection, bounded streaming stdout/stderr, process-group termination, and local JSONL audit intent/result records. The FastAPI adapter denies execution unless a trusted authentication dependency is supplied.
+
+This is **not production-ready and not a complete sandbox**. Ticket replay state is process-local; no OAuth/OIDC adapter, persistent/shared policy state, approval service, container/cgroup isolation, egress proxy, MCP transport, Secrets Broker, or tamper-proof external audit sink is implemented. Do not expose it to untrusted workloads or treat it as host isolation.
+
 ## Repository status
 
 This repository has just been initialized. The implementation, threat model, test suite, and operational documentation are being built incrementally. Until a reviewed release is published, treat all components as experimental.
