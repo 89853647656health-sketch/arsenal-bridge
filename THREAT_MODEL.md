@@ -1,6 +1,6 @@
 # ARSENAL-BRIDGE Threat Model
 
-**Status:** DRAFT — Phase 1 artifact for T0064; requires A00 review and approval.
+**Status:** APPROVED by A00 as Design Baseline v0.1.
 **Version:** 0.1
 **Date:** 2026-12-14
 **Method:** Asset / actor / trust-boundary analysis with STRIDE-style threat enumeration.

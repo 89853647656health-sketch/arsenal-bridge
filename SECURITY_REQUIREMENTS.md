@@ -1,8 +1,8 @@
 # Security Requirements and Verification Traceability
 
-**Status:** DRAFT — Phase 1 artifact for T0064; requires A00 review and approval.
+**Status:** APPROVED by A00 as Design Baseline v0.1.
 **Date:** 2026-12-14
-**Purpose:** Turn the ARSENAL-BRIDGE security principles into testable requirements. No requirement below is claimed implemented.
+**Purpose:** Turn the ARSENAL-BRIDGE security principles into testable requirements. Implementation status is recorded in `docs/TRACEABILITY.md` and is not implied by this document.
 
 ## Requirement format
 

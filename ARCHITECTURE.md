@@ -1,6 +1,6 @@
 # ARSENAL-BRIDGE Architecture
 
-**Status:** DRAFT — Phase 1 architecture proposal for T0064; requires A00 review and approval.
+**Status:** APPROVED by A00 as Design Baseline v0.1. Phase 2 records how the open decisions in section 10 were resolved for the MVP in `docs/PHASE2_DECISIONS.md`.
 **Version:** 0.1
 **Date:** 2026-12-14
 **Scope:** Security architecture and trust boundaries. This document is a design proposal, not evidence that any component is implemented or secure.

@@ -1,0 +1,12 @@
+# Example only. Registrations are pinned by inode at load time and are not
+# taken from a request. This file is not loaded automatically.
+tools:
+  - tool_id: fs.read
+    version: "1"
+    risk_class: A
+    executable: /usr/bin/cat
+    network: none
+    resource_scope: workspace
+    note: >
+      The executable path is an operator registration. Callers cannot
+      substitute a path, a shell string, or an environment.

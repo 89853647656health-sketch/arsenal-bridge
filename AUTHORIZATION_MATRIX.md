@@ -1,6 +1,6 @@
 # Authorization and Risk Matrix
 
-**Status:** DRAFT — Phase 1 artifact for T0064; requires A00 review and approval.
+**Status:** APPROVED by A00 as Design Baseline v0.1.
 **Date:** 2026-12-14
 **Purpose:** Define minimum authorization inputs, risk classification and approval boundaries. This is a proposed baseline, not an implemented policy.
 
